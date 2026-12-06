@@ -1,0 +1,8 @@
+**/node_modules/
+**/.angular/
+**/target/
+**/dist/
+**/test-results/
+**/playwright-report/
+backend/data/
+.*.log

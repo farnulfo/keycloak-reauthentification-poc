@@ -1,0 +1,69 @@
+@startuml architecture
+left to right direction
+component "Angular :4200" as W
+component "Popup isolée" as P
+component "Keycloak :8080" as K
+component "Spring Boot :8081" as B
+database "H2" as H
+W --> K : OIDC + PKCE
+W --> B : API + bearer
+W --> P : ouvre au clic
+P --> K : formulaire obligatoire
+P --> B : callback
+B --> K : échange de code et JWKS
+B --> H : ordres et transmissions
+@enduml
+
+@startuml connexion
+actor Utilisateur as U
+participant Angular as A
+participant Keycloak as K
+U -> A : Se connecter
+A -> K : Authorization Code + PKCE S256
+U -> K : Saisit ses identifiants
+K --> A : Redirection avec code
+A -> K : Code et code_verifier
+K --> A : Jetons du client public
+A --> U : Affiche le portefeuille
+@enduml
+
+@startuml validation
+actor Utilisateur as U
+participant Angular as A
+participant Popup as P
+participant "Spring Boot" as B
+participant Keycloak as K
+database H2 as H
+U -> A : Valider
+A -> P : Ouvre et coupe opener
+A -> B : POST /api/orders/prepare
+B -> H : Inscrit l’ordre et la demande OIDC
+B --> A : orderId + authorizationUrl
+A -> P : Navigue vers l’URL OIDC
+P -> K : Requête PKCE client validation
+U -> K : Ressaisit son mot de passe
+K --> P : Redirection avec code et state
+P -> B : GET /reauth/callback
+B -> H : Consomme state sous verrou
+B -> K : Code + verifier + authentification client
+K --> B : ID Token
+B -> B : Vérifie le jeton et ses claims
+B -> H : Arbitre et transmet fictivement
+B --> P : Résultat HTML et fermeture
+A -> B : GET status toutes les 2 secondes
+B --> A : État de l’ordre
+@enduml
+
+@startuml cycle
+[*] --> PENDING_AUTHENTICATION
+PENDING_AUTHENTICATION --> AUTHENTICATED : preuve vérifiée
+AUTHENTICATED --> SUBMITTING
+SUBMITTING --> SUBMITTED : écriture du registre
+PENDING_AUTHENTICATION --> REJECTED : preuve invalide
+PENDING_AUTHENTICATION --> CANCELLED : annulation autorisée
+PENDING_AUTHENTICATION --> EXPIRED : délai écoulé
+SUBMITTED --> [*]
+REJECTED --> [*]
+CANCELLED --> [*]
+EXPIRED --> [*]
+@enduml

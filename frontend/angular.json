@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "projects": {
+    "brokerage": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"]
+          }
+        }
+      }
+    }
+  }
+}

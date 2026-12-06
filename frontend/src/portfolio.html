@@ -1,0 +1,84 @@
+<header>
+  <div class="shell masthead">
+    <span>Courtage démo</span>
+    @if (user) { <span class="user">{{ user }}</span> }
+  </div>
+</header>
+<mat-drawer-container [hasBackdrop]="true" (backdropClick)="dismiss()">
+  <mat-drawer position="end" mode="over" [opened]="!!selected" [disableClose]="true" role="dialog" aria-label="Ordre d’achat">
+    @if (selected; as asset) {
+      <div class="drawer">
+        <div class="drawer-title">
+          <h2>Ordre d’achat</h2>
+          <button mat-button type="button" (click)="dismiss()"
+            [disabled]="preparing || (!!orderId && (!order || order.status === 'PENDING_AUTHENTICATION' || order.status === 'AUTHENTICATED' || order.status === 'SUBMITTING'))">Fermer</button>
+        </div>
+        <form (ngSubmit)="validate()">
+          <fieldset [disabled]="locked">
+            <label>Compte titres
+              <select name="account" [(ngModel)]="account"><option>CTO-001</option><option>CTO-002</option></select>
+            </label>
+            <label>Valeur <input [value]="asset.name" readonly></label>
+            <label>Sens de l’ordre <input value="Achat" readonly></label>
+            <label>Quantité <input name="quantity" type="number" min="1" max="100000" required [(ngModel)]="quantity"></label>
+            <label>Type d’ordre
+              <select name="type" [(ngModel)]="type"><option value="MARKET">Au marché</option><option value="LIMIT">À cours limité</option></select>
+            </label>
+            @if (type === 'LIMIT') {
+              <label>Prix limite <input name="limit" type="number" min="0.01" step="0.01" required [(ngModel)]="limitPrice"></label>
+            }
+          </fieldset>
+          <div class="estimate"><span>Montant estimé</span><strong>{{ estimate | currency:'EUR' }}</strong></div>
+          <button mat-flat-button type="submit" [disabled]="locked || !submittable">Valider</button>
+        </form>
+        <p role="status">{{ message }}</p>
+        @if (popupNeedsClosing) { <p>Vous pouvez fermer la fenêtre Keycloak.</p> }
+        @if (sessionExpired && !reconnectRequired) {
+          <button mat-stroked-button (click)="resume()">Reprendre le suivi</button>
+        }
+        @if (reconnectRequired) {
+          <button mat-stroked-button (click)="login()">Se reconnecter</button>
+        }
+        @if (order; as data) {
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>Diagnostic</mat-expansion-panel-header>
+            <dl>
+              <dt>Identifiant</dt><dd>{{ data.orderId }}</dd>
+              <dt>État</dt><dd>{{ data.status }}</dd>
+              <dt>Création</dt><dd>{{ data.createdAt | date:'medium' }}</dd>
+              <dt>Callback</dt><dd>{{ (data.callbackAt | date:'medium') ?? '—' }}</dd>
+              <dt>auth_time</dt><dd>{{ (data.authTime | date:'medium') ?? '—' }}</dd>
+              <dt>ACR</dt><dd>{{ data.acr ?? '—' }}</dd>
+              <dt>Identité</dt><dd>{{ check(data.identityOk) }}</dd>
+              <dt>Nonce</dt><dd>{{ check(data.nonceOk) }}</dd>
+              <dt>Fraîcheur</dt><dd>{{ check(data.freshnessOk) }}</dd>
+              <dt>Transmission</dt><dd>{{ (data.submittedAt | date:'medium') ?? '—' }}</dd>
+            </dl>
+          </mat-expansion-panel>
+        }
+      </div>
+    }
+  </mat-drawer>
+  <main class="shell">
+    <h1>Portefeuille</h1>
+    @if (user) {
+      <div class="positions">
+        <table>
+          <thead><tr><th>Valeur</th><th>Cours fictif</th><th>Quantité détenue</th><th><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            @for (asset of assets; track asset.symbol) {
+              <tr><th scope="row">{{ asset.name }} <small>{{ asset.symbol }}</small></th>
+                <td>{{ asset.quote | currency:'EUR' }}</td><td>{{ asset.held }}</td>
+                <td><button mat-stroked-button [attr.aria-label]="'Acheter ' + asset.name" (click)="choose(asset)">Acheter</button></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (ready) {
+      <button mat-flat-button (click)="login()">Se connecter</button>
+      @if (message) { <p role="status">{{ message }}</p> }
+    } @else {
+      <p role="status">Connexion à Keycloak…</p>
+    }
+  </main>
+</mat-drawer-container>
