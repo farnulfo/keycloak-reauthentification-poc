@@ -68,12 +68,19 @@ class Orders {
         BigDecimal price = order.type() == Type.LIMIT ? order.limitPrice() : quote;
         store.create(new Attempt(id, jwt.getSubject(), now, nonce, verifier), order,
                 price.multiply(BigDecimal.valueOf(order.quantity())), state, now.plusSeconds(settings.ttl()));
-        String url = UriComponentsBuilder.fromUriString(settings.issuer() + App.OIDC + "/auth")
+        var authorization = UriComponentsBuilder.fromUriString(settings.issuer() + App.OIDC + "/auth")
                 .queryParam("client_id", App.VALIDATION).queryParam("response_type", "code")
                 .queryParam("scope", "openid").queryParam("prompt", "login").queryParam("max_age", "0")
                 .queryParam("acr_values", App.ACR).queryParam("state", state).queryParam("nonce", nonce)
                 .queryParam("code_challenge", challenge).queryParam("code_challenge_method", "S256")
-                .queryParam("redirect_uri", settings.redirect()).build().encode().toUriString();
+                .queryParam("redirect_uri", settings.redirect());
+        String username = jwt.getClaimAsString("preferred_username");
+        Map<String, String> variables = Map.of();
+        if (username != null && !username.isBlank()) {
+            authorization.queryParam("login_hint", "{username}");
+            variables = Map.of("username", username);
+        }
+        String url = authorization.encode().buildAndExpand(variables).toUriString();
         return new Prepared(id, url);
     }
 

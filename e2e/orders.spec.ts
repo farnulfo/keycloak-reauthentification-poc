@@ -72,7 +72,9 @@ test('connexion initiale, préparation, deux ressaisies et conservation de l’o
     await expect(popup.locator('#password')).toBeVisible();
     expect(await popup.evaluate(() => window.opener === null)).toBe(true);
     await expect(page.getByLabel('Quantité', {exact: true})).toBeDisabled();
-    await credentials(popup);
+    await expect(popup.locator('#username')).toHaveValue(alice.name);
+    await popup.locator('#password').fill(alice.password);
+    await popup.locator('#kc-login').click();
     await expect(page.getByRole('status')).toHaveText('Ordre transmis');
     await expect(page.getByLabel('Quantité', {exact: true})).toHaveValue('7');
     await expect(page.getByLabel('Prix limite')).toHaveValue('151.50');
