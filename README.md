@@ -26,6 +26,8 @@ Les volumes conservent le realm et les ordres. Keycloak importe le realm au prem
 
 ## Démonstration manuelle
 
+[![Voir la démonstration vidéo sur YouTube](https://i.ytimg.com/vi/3mq9keiMNLM/hqdefault.jpg)](https://youtu.be/3mq9keiMNLM)
+
 1. Connectez-vous avec Alice. Achetez Airbus, choisissez un ordre à cours limité, puis saisissez une quantité et un prix.
 2. Cliquez sur **Valider** et observez le statut **Validation en cours** dans le drawer. Le login d’Alice est prérempli dans la popup. Saisissez son mot de passe.
 3. Vérifiez le statut **Ordre transmis**, les valeurs saisies et les données du panneau **Diagnostic**. Fermez le drawer et recommencez. La deuxième popup redemande le mot de passe même avec une session SSO active.
