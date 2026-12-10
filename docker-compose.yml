@@ -18,6 +18,7 @@ services:
   backend:
     build:
       context: ./backend
+      network: ${BUILD_NETWORK:-default}
       args: &dependency-proxy
         BUILD_PROXY_HOST: ${BUILD_PROXY_HOST:-}
         BUILD_PROXY_PORT: ${BUILD_PROXY_PORT:-8080}
@@ -40,6 +41,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      network: ${BUILD_NETWORK:-default}
       args: *dependency-proxy
     depends_on:
       backend:

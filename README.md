@@ -34,6 +34,12 @@ BUILD_PROXY_HOST=proxy.example.com BUILD_PROXY_PORT=3128 docker compose up -d --
 
 Vous pouvez aussi définir ces variables dans un fichier `.env` local à côté de `docker-compose.yml`. Laissez `BUILD_PROXY_HOST` vide pour utiliser le démarrage standard. Le proxy doit être joignable depuis les conteneurs de build. Ces paramètres s’appliquent aux téléchargements de dépendances pendant le build. Docker gère séparément le téléchargement des images de base.
 
+Avec Docker Engine sous Linux, si le proxy écoute sur `127.0.0.1` de la machine qui exécute le builder, utilisez le réseau de l’hôte pour les builds. Avec le réseau de build par défaut, `127.0.0.1` désigne le conteneur de build.
+
+```bash
+BUILD_NETWORK=host BUILD_PROXY_HOST=127.0.0.1 BUILD_PROXY_PORT=3128 docker compose up -d --build --wait
+```
+
 ## Démonstration manuelle
 
 [![Voir la démonstration vidéo sur YouTube](https://i.ytimg.com/vi/3mq9keiMNLM/hqdefault.jpg)](https://youtu.be/3mq9keiMNLM)
