@@ -24,6 +24,16 @@ docker compose down
 
 Les volumes conservent le realm et les ordres. Keycloak importe le realm au premier démarrage. Pour réimporter une version modifiée, démarrez avec un nouveau volume Keycloak ou réinitialisez volontairement les données de démonstration avec `docker compose down -v`, qui supprime aussi les ordres.
 
+## Proxy HTTP pour les builds Docker
+
+Pour télécharger les dépendances Maven et npm via un proxy HTTP sans authentification, indiquez son nom d’hôte et son port. Le port par défaut est `8080`.
+
+```bash
+BUILD_PROXY_HOST=proxy.example.com BUILD_PROXY_PORT=3128 docker compose up -d --build --wait
+```
+
+Vous pouvez aussi définir ces variables dans un fichier `.env` local à côté de `docker-compose.yml`. Laissez `BUILD_PROXY_HOST` vide pour utiliser le démarrage standard. Le proxy doit être joignable depuis les conteneurs de build. Ces paramètres s’appliquent aux téléchargements de dépendances pendant le build. Docker gère séparément le téléchargement des images de base.
+
 ## Démonstration manuelle
 
 [![Voir la démonstration vidéo sur YouTube](https://i.ytimg.com/vi/3mq9keiMNLM/hqdefault.jpg)](https://youtu.be/3mq9keiMNLM)
