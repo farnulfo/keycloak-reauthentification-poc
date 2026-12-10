@@ -40,6 +40,33 @@ Avec Docker Engine sous Linux, si le proxy écoute sur `127.0.0.1` de la machine
 BUILD_NETWORK=host BUILD_PROXY_HOST=127.0.0.1 BUILD_PROXY_PORT=3128 docker compose up -d --build --wait
 ```
 
+Si npm affiche `Exit handler never called!`, testez le tunnel HTTPS du proxy vers le registre depuis la machine qui exécute le builder, puis affichez les traces détaillées du build frontend.
+
+```bash
+curl --noproxy '' --proxy http://127.0.0.1:3128 --max-time 15 -v https://registry.npmjs.org/-/ping
+BUILD_NETWORK=host BUILD_PROXY_HOST=127.0.0.1 BUILD_PROXY_PORT=3128 \
+  docker compose --progress=plain build frontend
+```
+
+Sous WSL avec Docker Desktop et un proxy lancé côté Windows, utilisez `BUILD_PROXY_HOST=host.docker.internal` et `BUILD_NETWORK=default`. Si Docker Engine et le proxy tournent tous les deux dans WSL, utilisez la commande ci-dessus avec `BUILD_NETWORK=host`. Avec Docker Engine dans WSL en mode NAT et un proxy lancé côté Windows, utilisez une adresse Windows joignable depuis WSL sur laquelle le proxy écoute.
+
+## Registre npm Nexus authentifié
+
+Créez un fichier local `.npmrc.nexus` à la racine du projet. Utilisez l’URL complète du dépôt npm Nexus, avec le slash final. Pour un jeton Bearer, utilisez la configuration suivante en remplaçant le nom d’hôte, le chemin et la valeur du jeton.
+
+```ini
+registry=https://nexus.example.com/repository/npm-group/
+//nexus.example.com/repository/npm-group/:_authToken=JETON_NEXUS
+```
+
+Si votre Nexus utilise l’authentification Basic, remplacez la ligne `_authToken` par `//nexus.example.com/repository/npm-group/:_auth=IDENTIFIANTS_EN_BASE64`, avec la valeur Base64 de `utilisateur:mot_de_passe`.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.nexus.yml up -d --build --wait
+```
+
+`BUILD_NPMRC_FILE` permet d’utiliser un fichier existant, par exemple `$HOME/.npmrc`. Compose monte le fichier en secret pendant `npm ci`. npm redirige les URL du registre public présentes dans le fichier de verrouillage vers Nexus. Si vous modifiez le registre ou voulez vérifier de nouveaux identifiants, relancez le build de `frontend` avec `--no-cache` et les mêmes fichiers Compose. Pour installer les dépendances Playwright depuis `e2e`, lancez `npm ci --userconfig=../.npmrc.nexus`.
+
 ## Démonstration manuelle
 
 [![Voir la démonstration vidéo sur YouTube](https://i.ytimg.com/vi/3mq9keiMNLM/hqdefault.jpg)](https://youtu.be/3mq9keiMNLM)

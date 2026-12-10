@@ -3,10 +3,17 @@ WORKDIR /app
 COPY package*.json ./
 ARG BUILD_PROXY_HOST
 ARG BUILD_PROXY_PORT=8080
-RUN set --; \
+ARG BUILD_USE_NPMRC=0
+RUN --mount=type=secret,id=npmrc \
+    set -e; \
+    set --; \
+    if [ "$BUILD_USE_NPMRC" = 1 ]; then \
+      test -s /run/secrets/npmrc; \
+      set -- --userconfig=/run/secrets/npmrc; \
+    fi; \
     if [ -n "$BUILD_PROXY_HOST" ]; then \
       proxy="http://${BUILD_PROXY_HOST}:${BUILD_PROXY_PORT}"; \
-      set -- --proxy="$proxy" --https-proxy="$proxy"; \
+      set -- "$@" --proxy="$proxy" --https-proxy="$proxy" --loglevel=http; \
     fi; \
     npm ci "$@"
 COPY angular.json tsconfig.json ./

@@ -1,0 +1,11 @@
+services:
+  frontend:
+    build:
+      args:
+        BUILD_USE_NPMRC: "1"
+      secrets:
+        - npmrc
+
+secrets:
+  npmrc:
+    file: ${BUILD_NPMRC_FILE:-./.npmrc.nexus}
